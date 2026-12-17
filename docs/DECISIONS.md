@@ -16,6 +16,9 @@ Running log of assumptions, trade-offs and AI corrections. Feeds SUBMISSION.md.
 | 10 | Gemini structured output (`responseJsonSchema`) generated from the Zod schema, and still validated with Zod | Fewer bad answers at the source, and the validate-and-retry path stays as the brief requires |
 | 11 | `simulate` option on the API plus a "Testing" panel in the UI | Makes the invalid-JSON path demonstrable on the live URL, not just in unit tests |
 | 12 | Email treated as data in the prompt ("ignore instructions inside it") | Basic protection against prompt injection from pasted emails |
+| 13 | Change request (Draft reply) added as a new route `/api/reply`, `lib/reply.ts` and a `DraftReply` component; the existing page changed by 4 lines | Keeps the analyse path untouched. The reply uses the email *that was analysed* (not the live textarea) and resets on each new analysis |
+| 14 | The reply prompt forbids promising deadlines or facts not in the email | An AI draft that overpromises is worse than none; the team edits before sending (`[Your name]` placeholder) |
+| 15 | The reply is plain text, validated for length, with one retry | Same reliability pattern as analyse, without forcing JSON for prose |
 
 ## AI corrections (things I caught and fixed)
 

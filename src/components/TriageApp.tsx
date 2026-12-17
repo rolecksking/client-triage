@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Analysis } from "@/lib/schema";
 import { AnalysisCard } from "./AnalysisCard";
+import { DraftReply } from "./DraftReply";
 
 const TEST_EMAIL =
   "Hi team, it's Funke from Greenleaf Foods. Since Monday our customers can't complete checkout on the mobile app — the payment page just spins. We're losing sales every hour. Also, when you get a chance, could you add Apple Pay? Please call me today. Thanks, Funke";
@@ -13,7 +14,7 @@ type State =
   | { status: "idle" }
   | { status: "loading" }
   | { status: "error"; message: string }
-  | { status: "done"; analysis: Analysis; attempts: number };
+  | { status: "done"; analysis: Analysis; attempts: number; email: string; id: number };
 
 export function TriageApp() {
   const [email, setEmail] = useState("");
@@ -34,7 +35,7 @@ export function TriageApp() {
         setState({ status: "error", message: data?.error?.message ?? `Unexpected server response (${res.status}).` });
         return;
       }
-      setState({ status: "done", analysis: data.analysis, attempts: data.attempts });
+      setState({ status: "done", analysis: data.analysis, attempts: data.attempts, email, id: Date.now() });
     } catch {
       setState({ status: "error", message: "Couldn't reach the server. Check your connection and try again." });
     }
@@ -118,6 +119,7 @@ export function TriageApp() {
             {state.attempts > 1 && (
               <p className="text-xs text-slate-500">The first AI answer failed validation; recovered on retry.</p>
             )}
+            <DraftReply key={state.id} email={state.email} analysis={state.analysis} />
           </>
         )}
       </section>
