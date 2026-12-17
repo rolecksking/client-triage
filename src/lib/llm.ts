@@ -28,7 +28,8 @@ function isTransient(e: unknown): boolean {
 }
 
 export function geminiGenerate(): Generate {
-  const apiKey = process.env.GEMINI_API_KEY;
+  // Strip a BOM / whitespace: pasted keys can carry them, and HTTP headers reject non-ASCII.
+  const apiKey = process.env.GEMINI_API_KEY?.replace(/^﻿/, "").trim();
   if (!apiKey) throw new MissingKeyError();
   const models = (process.env.GEMINI_MODELS || DEFAULT_MODELS.join(",")).split(",").map((m) => m.trim()).filter(Boolean);
   const ai = new GoogleGenAI({ apiKey });
