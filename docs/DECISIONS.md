@@ -19,6 +19,7 @@ Running log of assumptions, trade-offs and AI corrections. Feeds SUBMISSION.md.
 | 13 | Change request (Draft reply) added as a new route `/api/reply`, `lib/reply.ts` and a `DraftReply` component; the existing page changed by 4 lines | Keeps the analyse path untouched. The reply uses the email *that was analysed* (not the live textarea) and resets on each new analysis |
 | 14 | The reply prompt forbids promising deadlines or facts not in the email | An AI draft that overpromises is worse than none; the team edits before sending (`[Your name]` placeholder) |
 | 15 | The reply is plain text, validated for length, with one retry | Same reliability pattern as analyse, without forcing JSON for prose |
+| 16 | History: localStorage, newest first, capped at 20, validated with Zod on load; clicking an entry restores the card (and the email for a reply) | The brief allows browser storage. Validation means corrupted or old data is dropped instead of crashing the page; storage errors never block analysis |
 
 ## AI corrections (things I caught and fixed)
 

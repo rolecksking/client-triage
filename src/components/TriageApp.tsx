@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Analysis } from "@/lib/schema";
 import { AnalysisCard } from "./AnalysisCard";
 import { DraftReply } from "./DraftReply";
+import { HistoryList } from "./HistoryList";
+import { addEntry, loadHistory, saveHistory, type HistoryEntry } from "@/lib/history";
 
 const TEST_EMAIL =
   "Hi team, it's Funke from Greenleaf Foods. Since Monday our customers can't complete checkout on the mobile app — the payment page just spins. We're losing sales every hour. Also, when you get a chance, could you add Apple Pay? Please call me today. Thanks, Funke";
@@ -20,7 +22,23 @@ export function TriageApp() {
   const [email, setEmail] = useState("");
   const [simulate, setSimulate] = useState<Simulate>("");
   const [state, setState] = useState<State>({ status: "idle" });
+  const [history, setHistory] = useState<HistoryEntry[]>([]);
   const loading = state.status === "loading";
+
+  // Load after mount: localStorage doesn't exist during server rendering.
+  useEffect(() => {
+    setHistory(loadHistory()); // eslint-disable-line react-hooks/set-state-in-effect
+  }, []);
+
+  function updateHistory(next: HistoryEntry[]) {
+    setHistory(next);
+    saveHistory(next);
+  }
+
+  function showEntry(e: HistoryEntry) {
+    setEmail(e.email);
+    setState({ status: "done", analysis: e.analysis, attempts: 1, email: e.email, id: e.id });
+  }
 
   async function analyse() {
     setState({ status: "loading" });
@@ -35,7 +53,9 @@ export function TriageApp() {
         setState({ status: "error", message: data?.error?.message ?? `Unexpected server response (${res.status}).` });
         return;
       }
-      setState({ status: "done", analysis: data.analysis, attempts: data.attempts, email, id: Date.now() });
+      const id = Date.now();
+      setState({ status: "done", analysis: data.analysis, attempts: data.attempts, email, id });
+      updateHistory(addEntry(history, { id, createdAt: new Date().toISOString(), email, analysis: data.analysis }));
     } catch {
       setState({ status: "error", message: "Couldn't reach the server. Check your connection and try again." });
     }
@@ -90,6 +110,13 @@ export function TriageApp() {
             <option value="invalid_always">Invalid twice → error shown</option>
           </select>
         </details>
+
+        <HistoryList
+          entries={history}
+          activeId={state.status === "done" ? state.id : undefined}
+          onSelect={showEntry}
+          onClear={() => updateHistory([])}
+        />
       </section>
 
       <section aria-live="polite" className="space-y-3">
