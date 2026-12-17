@@ -2,6 +2,12 @@
 
 Paste a messy client email and get a structured triage card the delivery team can act on: client, one-line summary, category, colour-coded urgency with a reason, and 2–3 next steps.
 
+**Live:** https://client-triage.vercel.app · **Submission:** [SUBMISSION.md](SUBMISSION.md) · **Decision log:** [docs/DECISIONS.md](docs/DECISIONS.md)
+
+Also included: **Draft reply** (a short, polite, editable reply with a copy button; `/api/reply`) and **past analyses** saved in the browser.
+
+![Screenshot](docs/screenshot.png)
+
 ## How it works
 
 ```
