@@ -23,4 +23,5 @@ Running log of assumptions, trade-offs and AI corrections. Feeds SUBMISSION.md.
 - The model name was not guessed: I listed the models available to the key, then timed the candidates.
 - Default thinking made a call take 32s. I measured four model and thinking combinations and picked the fastest correct one.
 - First live deploy: every call failed with "character at index 0 has a value of 65279". The key had been stored in Vercel with a UTF-8 BOM, added by the PowerShell pipe I used. I re-added it via Bash, and the code now strips a BOM and whitespace from the key. The fallback had correctly treated this as non-transient, and the UI showed the friendly "AI unavailable" message, so the error handling worked as designed.
+- Redeploys were then blocked: "commit author doesn't have permission". The machine's git email was a placeholder and GitHub wasn't connected to the Vercel team. I set a repo-local GitHub noreply author; the reviewer connected GitHub in Vercel; the deploy then went through.
 - My first screenshot check matched Next's hidden route announcer (`role="alert"`) instead of the error box. I switched to matching the visible text.
