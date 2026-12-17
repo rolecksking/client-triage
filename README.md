@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Client Request Triage
 
-## Getting Started
+Paste a messy client email and get a structured triage card the delivery team can act on: client, one-line summary, category, colour-coded urgency with a reason, and 2–3 next steps.
 
-First, run the development server:
+## How it works
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```
+page (TriageApp) ──POST /api/analyse──▶ route.ts ──▶ analyse.ts ──▶ llm.ts (Gemini)
+                                            │            │
+                                            │            └─ JSON.parse → Zod validate → retry once with the error → InvalidOutputError
+                                            └─ maps errors to friendly messages (missing key, AI down, invalid output, bad input)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **`src/lib/schema.ts`**: the Zod schema is the single source of truth for the TS type, the validator and the JSON schema sent to Gemini.
+- **`src/lib/analyse.ts`**: prompt, parse, validate, one retry with the validation error fed back.
+- **`src/lib/llm.ts`**: Gemini call. Tries `gemini-3.5-flash-lite`, then falls back to `gemini-2.5-flash` on overload or rate-limit errors. Minimal thinking keeps it around 1s.
+- **Category and urgency describe the most critical request.** Other asks (e.g. "add Apple Pay") go in `secondary_requests` and cannot raise the urgency.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Run locally
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm install
+cp .env.example .env.local   # add GEMINI_API_KEY
+npm run dev                  # http://localhost:3000
+npm test                     # unit tests (fake LLM, no key needed)
+```
 
-## Learn More
+## Testing the invalid-JSON path
 
-To learn more about Next.js, take a look at the following resources:
+Open **"Testing: simulate bad AI output"** on the page, or call the API directly:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+curl -X POST /api/analyse -H 'content-type: application/json' \
+  -d '{"email":"...","simulate":"invalid_once"}'    # first answer broken → retry recovers
+  # "invalid_always" → both broken → 502 with a friendly error
+```

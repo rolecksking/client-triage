@@ -20,8 +20,9 @@ export type Analysis = z.infer<typeof AnalysisSchema>;
 
 /** JSON Schema for the provider's structured-output mode (minus the $schema meta key, which some APIs reject). */
 export function analysisJsonSchema(): Record<string, unknown> {
-  const { $schema: _ignored, ...rest } = z.toJSONSchema(AnalysisSchema) as Record<string, unknown>;
-  return rest;
+  const schema = { ...(z.toJSONSchema(AnalysisSchema) as Record<string, unknown>) };
+  delete schema.$schema;
+  return schema;
 }
 
 export const AnalyseRequestSchema = z.object({
